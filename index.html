@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>From Prompting to Loops | AI Marketing Forum</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --navy:      #002244;
+    --blue:      #007BA7;
+    --teal:      #4FA8B8;
+    --teal-light:#e8f5f8;
+    --blue-light:#e5f3f8;
+    --navy-light:#e8edf4;
+    --white:     #ffffff;
+    --off-white: #f5f7fa;
+    --gray:      #64748b;
+    --gray-light:#e2e8f0;
+    --text:      #1a2a3a;
+  }
+
+  body {
+    font-family: 'Poppins', sans-serif;
+    font-size: 16px;
+    line-height: 1.7;
+    color: var(--text);
+    background: var(--off-white);
+  }
+
+  /* ── HEADER ── */
+  .site-header {
+    background: var(--navy);
+    padding: 20px 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .site-header .wordmark {
+    color: var(--white);
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .site-header .wordmark span {
+    color: var(--teal);
+  }
+  .badge {
+    background: var(--teal);
+    color: var(--white);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 5px 14px;
+    border-radius: 20px;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    background: linear-gradient(135deg, var(--navy) 0%, #003a6e 60%, #005a8a 100%);
+    padding: 72px 40px 80px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    bottom: -60px; left: 50%;
+    transform: translateX(-50%);
+    width: 900px; height: 200px;
+    background: radial-gradient(ellipse, rgba(79,168,184,0.18) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero-eyebrow {
+    color: var(--teal);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 18px;
+  }
+  .hero h1 {
+    color: var(--white);
+    font-size: clamp(28px, 5vw, 48px);
+    font-weight: 700;
+    line-height: 1.2;
+    max-width: 780px;
+    margin: 0 auto 24px;
+  }
+  .hero h1 em {
+    color: var(--teal);
+    font-style: normal;
+  }
+  .hero-sub {
+    color: rgba(255,255,255,0.75);
+    font-size: 17px;
+    font-weight: 400;
+    max-width: 580px;
+    margin: 0 auto 36px;
+  }
+  .hero-quote {
+    display: inline-block;
+    background: rgba(255,255,255,0.07);
+    border-left: 3px solid var(--teal);
+    border-radius: 0 8px 8px 0;
+    padding: 16px 24px;
+    max-width: 640px;
+    text-align: left;
+    margin-top: 8px;
+  }
+  .hero-quote p {
+    color: rgba(255,255,255,0.9);
+    font-size: 15px;
+    font-style: italic;
+    line-height: 1.6;
+  }
+  .hero-quote cite {
+    display: block;
+    color: var(--teal);
+    font-size: 12px;
+    font-weight: 600;
+    font-style: normal;
+    letter-spacing: 0.05em;
+    margin-top: 8px;
+    text-transform: uppercase;
+  }
+
+  /* ── CONTENT WRAPPER ── */
+  .content {
+    max-width: 820px;
+    margin: 0 auto;
+    padding: 0 24px 80px;
+  }
+
+  /* ── SECTIONS ── */
+  .section {
+    background: var(--white);
+    border-radius: 12px;
+    padding: 40px 44px;
+    margin-top: 28px;
+    box-shadow: 0 2px 12px rgba(0,34,68,0.06);
+  }
+
+  .section-eyebrow {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  .section-eyebrow.teal  { color: var(--teal); }
+  .section-eyebrow.blue  { color: var(--blue); }
+  .section-eyebrow.navy  { color: var(--navy); }
+
+  .section h2 {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--navy);
+    margin-bottom: 16px;
+    line-height: 1.3;
+  }
+
+  .section p {
+    font-size: 15px;
+    color: #2c3e50;
+    margin-bottom: 16px;
+  }
+  .section p:last-child { margin-bottom: 0; }
+
+  /* ── SHIFT CALLOUT ── */
+  .shift-callout {
+    background: var(--teal-light);
+    border-left: 4px solid var(--teal);
+    border-radius: 0 8px 8px 0;
+    padding: 20px 24px;
+    margin: 24px 0;
+  }
+  .shift-callout p {
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--navy);
+    margin: 0;
+  }
+  .shift-callout strong { color: var(--teal); }
+
+  /* ── ANALOGY BLOCK ── */
+  .analogy {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin: 24px 0;
+  }
+  .analogy-card {
+    border-radius: 10px;
+    padding: 22px 24px;
+  }
+  .analogy-card.old {
+    background: #fdf3f0;
+    border: 1.5px solid #f4c4b5;
+  }
+  .analogy-card.new {
+    background: var(--teal-light);
+    border: 1.5px solid #a8dce7;
+  }
+  .analogy-card .label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .analogy-card.old .label { color: #c0392b; }
+  .analogy-card.new .label { color: var(--teal); }
+  .analogy-card p {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--navy);
+    margin: 0;
+    line-height: 1.5;
+  }
+
+  /* ── ANATOMY TABLE ── */
+  .anatomy-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    border-radius: 10px;
+    overflow: hidden;
+    margin: 24px 0;
+    font-size: 14px;
+  }
+  .anatomy-table thead tr {
+    background: var(--navy);
+    color: var(--white);
+  }
+  .anatomy-table th {
+    padding: 12px 16px;
+    text-align: left;
+    font-weight: 600;
+    font-size: 12px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+  .anatomy-table tbody tr:nth-child(even) { background: #f4f8fc; }
+  .anatomy-table tbody tr:nth-child(odd)  { background: var(--white); }
+  .anatomy-table td {
+    padding: 14px 16px;
+    vertical-align: top;
+    border-bottom: 1px solid var(--gray-light);
+    color: #2c3e50;
+    line-height: 1.5;
+  }
+  .anatomy-table tbody tr:last-child td { border-bottom: none; }
+  .anatomy-table .component {
+    font-weight: 600;
+    color: var(--navy);
+    white-space: nowrap;
+  }
+  .step-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px; height: 24px;
+    border-radius: 50%;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--white);
+    background: var(--teal);
+    margin-right: 6px;
+    flex-shrink: 0;
+  }
+
+  /* ── WHY IT MATTERS CARDS ── */
+  .why-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-top: 24px;
+  }
+  .why-card {
+    border-radius: 10px;
+    padding: 24px 22px;
+    text-align: center;
+  }
+  .why-card.c1 { background: var(--teal-light);  border: 1.5px solid #a8dce7; }
+  .why-card.c2 { background: var(--blue-light);  border: 1.5px solid #a3d0e8; }
+  .why-card.c3 { background: var(--navy-light);  border: 1.5px solid #b0bfd4; }
+  .why-card .icon {
+    font-size: 28px;
+    margin-bottom: 10px;
+  }
+  .why-card h3 {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--navy);
+    margin-bottom: 8px;
+  }
+  .why-card p {
+    font-size: 13px;
+    color: #3a4f66;
+    margin: 0;
+    line-height: 1.5;
+  }
+
+  /* ── GUARDRAILS ── */
+  .guardrails-list {
+    list-style: none;
+    margin: 16px 0 0;
+    padding: 0;
+  }
+  .guardrails-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--gray-light);
+    font-size: 14px;
+    color: #2c3e50;
+    line-height: 1.5;
+  }
+  .guardrails-list li:last-child { border-bottom: none; }
+  .guardrails-list .check {
+    color: var(--teal);
+    font-size: 18px;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  /* ── ACTION ITEMS ── */
+  .action-section {
+    background: linear-gradient(135deg, var(--navy) 0%, #004080 100%);
+    border-radius: 12px;
+    padding: 40px 44px;
+    margin-top: 28px;
+  }
+  .action-section .section-eyebrow { color: var(--teal); }
+  .action-section h2 { color: var(--white); margin-bottom: 8px; }
+  .action-section .intro { color: rgba(255,255,255,0.75); font-size: 15px; margin-bottom: 28px; }
+
+  .action-steps {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  .action-step {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 10px;
+    padding: 20px 22px;
+  }
+  .action-step .num {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--teal);
+    letter-spacing: 0.1em;
+    margin-bottom: 6px;
+  }
+  .action-step h4 {
+    color: var(--white);
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+  .action-step p {
+    color: rgba(255,255,255,0.7);
+    font-size: 13px;
+    line-height: 1.5;
+    margin: 0;
+  }
+
+  /* ── RESOURCES ── */
+  .resources-section {
+    background: var(--white);
+    border-radius: 12px;
+    padding: 40px 44px;
+    margin-top: 28px;
+    box-shadow: 0 2px 12px rgba(0,34,68,0.06);
+  }
+  .resources-section .section-eyebrow { color: var(--blue); }
+  .resources-section h2 { font-size: 22px; font-weight: 700; color: var(--navy); margin-bottom: 16px; }
+
+  .resource-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .resource-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--gray-light);
+    font-size: 14px;
+  }
+  .resource-list li:last-child { border-bottom: none; }
+  .resource-icon {
+    width: 36px; height: 36px;
+    border-radius: 8px;
+    background: var(--teal-light);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+  .resource-list a {
+    color: var(--blue);
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .resource-list a:hover { text-decoration: underline; }
+  .resource-list .desc {
+    color: var(--gray);
+    font-size: 13px;
+    margin-top: 2px;
+  }
+
+  /* ── FOOTER ── */
+  .site-footer {
+    background: var(--navy);
+    text-align: center;
+    padding: 28px 24px;
+    margin-top: 60px;
+  }
+  .site-footer p {
+    color: rgba(255,255,255,0.45);
+    font-size: 12px;
+    line-height: 1.7;
+  }
+  .site-footer a {
+    color: var(--teal);
+    text-decoration: none;
+  }
+  .site-footer .mutual {
+    color: rgba(255,255,255,0.65);
+    font-size: 11px;
+    margin-top: 6px;
+    letter-spacing: 0.04em;
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 640px) {
+    .site-header { padding: 16px 20px; }
+    .hero { padding: 48px 20px 56px; }
+    .section, .action-section, .resources-section { padding: 28px 22px; }
+    .analogy { grid-template-columns: 1fr; }
+    .why-grid { grid-template-columns: 1fr; }
+    .action-steps { grid-template-columns: 1fr; }
+    .anatomy-table { font-size: 13px; }
+    .anatomy-table th, .anatomy-table td { padding: 10px 12px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="site-header">
+  <div class="wordmark">AI <span>Marketing</span> Forum</div>
+  <span class="badge">Member Resource</span>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+  <p class="hero-eyebrow">The New AI Paradigm &nbsp;·&nbsp; June 2026</p>
+  <h1>Stop Prompting.<br>Start Designing <em>Loops.</em></h1>
+  <p class="hero-sub">The biggest shift in how we work with AI isn't a new model. It's a new mental model.</p>
+  <div class="hero-quote">
+    <p>"You shouldn't be prompting coding agents anymore. You should be designing loops that prompt your agents."</p>
+    <cite>Peter Steinberger, creator of OpenClaw - the most-starred new GitHub repo in history</cite>
+  </div>
+</section>
+
+<!-- CONTENT -->
+<div class="content">
+
+  <!-- WHAT'S CHANGING -->
+  <div class="section">
+    <p class="section-eyebrow teal">The Shift</p>
+    <h2>What's Actually Changing Right Now</h2>
+    <p>If you've been using AI for a while, you've probably gotten good at prompting. You've learned how to ask better questions, give more context, and get sharper outputs. That's a real skill - and it still matters.</p>
+    <p>But there's a bigger shift underway. The people building the most capable AI systems aren't writing better prompts. They're building <strong>loops</strong> - systems where AI can work continuously toward a goal without someone holding its hand at every step.</p>
+    <div class="shift-callout">
+      <p>Boris Cherny, Head of Claude Code at Anthropic, said it plainly: <strong>"I don't prompt Claude anymore. I have loops running. They're the ones prompting Claude. My job is to write loops."</strong></p>
+    </div>
+    <p>You don't need to be an engineer to understand this or benefit from it. In fact, if you're in marketing, operations, or leadership, this shift matters <em>more</em> for you - because it changes what AI can do for your team.</p>
+  </div>
+
+  <!-- WHAT IS A LOOP -->
+  <div class="section">
+    <p class="section-eyebrow teal">The Core Concept</p>
+    <h2>So... What's a Loop, Exactly?</h2>
+    <p>In the old model, AI is a one-shot tool. You write a prompt, you get an answer, you copy it somewhere useful. For simple tasks, that works fine. But for anything complex - a full marketing campaign, a research project, a multi-step workflow - you end up babysitting the AI through every single step.</p>
+    <p>A loop changes the relationship. Instead of you feeding the AI its next instruction, the AI is given a goal and runs itself until it gets there. It takes action, checks its own work, adjusts, and tries again - without waiting for you to push it forward.</p>
+
+    <div class="analogy">
+      <div class="analogy-card old">
+        <div class="label">Old Way - Prompt Engineering</div>
+        <p>Standing next to a contractor, telling them exactly where to swing the hammer for every single nail.</p>
+      </div>
+      <div class="analogy-card new">
+        <div class="label">New Way - Loop Engineering</div>
+        <p>Handing the contractor a blueprint, a budget, and tools. Saying "build this, check your work daily, let me know when it's done."</p>
+      </div>
+    </div>
+
+    <p>The loop handles execution. You handle direction. That's a fundamentally different - and much more leveraged - way to work with AI.</p>
+  </div>
+
+  <!-- ANATOMY -->
+  <div class="section">
+    <p class="section-eyebrow blue">How It Works</p>
+    <h2>The 5 Parts of a Well-Built Loop</h2>
+    <p>Every effective AI loop has the same five ingredients. The better you define each one, the better the loop performs.</p>
+
+    <table class="anatomy-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Component</th>
+          <th>What It Does</th>
+          <th>Real Example</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="step-num" style="background:var(--teal)">1</span></td>
+          <td class="component">The Goal</td>
+          <td>Defines what "done" looks like. Must be specific enough to test.</td>
+          <td>"Research 10 competitors and build a comparison spreadsheet with pricing."</td>
+        </tr>
+        <tr>
+          <td><span class="step-num" style="background:var(--blue)">2</span></td>
+          <td class="component">The Context</td>
+          <td>The background the AI needs to make good decisions along the way.</td>
+          <td>Your brand voice guide, past campaign examples, or a competitor list to start from.</td>
+        </tr>
+        <tr>
+          <td><span class="step-num" style="background:var(--teal)">3</span></td>
+          <td class="component">The Actions</td>
+          <td>What the AI is allowed to do. More permissions = more autonomy.</td>
+          <td>Search the web, read files, write to a Google Sheet, send a draft email.</td>
+        </tr>
+        <tr>
+          <td><span class="step-num" style="background:var(--blue)">4</span></td>
+          <td class="component">Verification</td>
+          <td>How the AI checks its own work before moving forward.</td>
+          <td>AI reads the spreadsheet it created to confirm all 10 competitors are listed.</td>
+        </tr>
+        <tr>
+          <td><span class="step-num" style="background:var(--navy)">5</span></td>
+          <td class="component">Adjustment</td>
+          <td>How the AI fixes mistakes and decides its next move.</td>
+          <td>AI finds only 8 competitors, so it searches again to find the remaining 2.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <p>Notice that verification and adjustment are built in - that's what makes a loop different from just chaining prompts together. The AI isn't blindly completing tasks; it's actively testing its output against the goal you defined.</p>
+  </div>
+
+  <!-- WHY IT MATTERS -->
+  <div class="section">
+    <p class="section-eyebrow navy">The Business Case</p>
+    <h2>Why This Matters for Your Team</h2>
+    <p>This isn't just a technical upgrade. It changes what AI is actually capable of delivering at work.</p>
+
+    <div class="why-grid">
+      <div class="why-card c1">
+        <div class="icon">⏱️</div>
+        <h3>Your Time Scales</h3>
+        <p>With manual prompting, you're the bottleneck. Loops run without you. Set one up, go do other work.</p>
+      </div>
+      <div class="why-card c2">
+        <div class="icon">🔍</div>
+        <h3>Self-Correcting Output</h3>
+        <p>Verification is built in. If the AI gets something wrong, it catches it and retries - no babysitting needed.</p>
+      </div>
+      <div class="why-card c3">
+        <div class="icon">🧩</div>
+        <h3>Real Complexity Handled</h3>
+        <p>Multi-step projects with real-world feedback loops become manageable. AI iterates, you review outcomes.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- GUARDRAILS -->
+  <div class="section">
+    <p class="section-eyebrow teal">Proceed With Clarity</p>
+    <h2>The Guardrails You Can't Skip</h2>
+    <p>Because loops run without constant human oversight, a vague goal becomes a much bigger problem than it would in a single prompt. The AI will pursue your instructions relentlessly - so the quality of your setup determines the quality of the outcome.</p>
+
+    <ul class="guardrails-list">
+      <li>
+        <span class="check">✓</span>
+        <span><strong>Define a clear stopping condition.</strong> When should the loop stop? After 10 attempts? When it finds 5 qualified leads? When all tasks are marked complete? Be explicit.</span>
+      </li>
+      <li>
+        <span class="check">✓</span>
+        <span><strong>Set boundaries on actions.</strong> If the AI can spend money, send emails, or post content - decide in advance what limits apply. Unlimited permissions without limits is a risk.</span>
+      </li>
+      <li>
+        <span class="check">✓</span>
+        <span><strong>Write a detailed goal, not a vague one.</strong> "Create a competitive report" is a prompt. "Research these 10 companies and build a table comparing their pricing tiers, main audience, and top 3 differentiators" is a goal a loop can actually use.</span>
+      </li>
+      <li>
+        <span class="check">✓</span>
+        <span><strong>Review the output, don't skip it.</strong> Loops reduce your hands-on time, but they don't eliminate your judgment. Always review what the loop produced before using it.</span>
+      </li>
+    </ul>
+  </div>
+
+  <!-- ACTION ITEMS -->
+  <div class="action-section">
+    <p class="section-eyebrow">Your Next Moves</p>
+    <h2>Put This Into Practice</h2>
+    <p class="intro">You don't need to build a full automated system today. Start by thinking differently about the AI tasks you're already doing.</p>
+
+    <div class="action-steps">
+      <div class="action-step">
+        <p class="num">STEP 01</p>
+        <h4>Audit One Repetitive Task</h4>
+        <p>Pick one thing you prompt AI to do more than twice a week. Write down what "done" actually looks like for that task. That's your goal definition.</p>
+      </div>
+      <div class="action-step">
+        <p class="num">STEP 02</p>
+        <h4>Map the 5 Loop Components</h4>
+        <p>For that task, fill in each part: What's the goal? What context does AI need? What actions should it take? How would it verify its work? What should it do if something's off?</p>
+      </div>
+      <div class="action-step">
+        <p class="num">STEP 03</p>
+        <h4>Start With a Supervised Loop</h4>
+        <p>Before going fully autonomous, run the loop with you watching. Give AI the full goal and let it work through the steps - just review each output before it proceeds.</p>
+      </div>
+      <div class="action-step">
+        <p class="num">STEP 04</p>
+        <h4>Explore Tools Built for Loops</h4>
+        <p>Claude Code, n8n, and MindStudio are all built to support loop-style workflows. They're more accessible than they look - and worth understanding now.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESOURCES -->
+  <div class="resources-section">
+    <p class="section-eyebrow">Go Deeper</p>
+    <h2>Recommended Reading</h2>
+    <p style="font-size:15px;color:#3a4f66;margin-bottom:20px;">The sources behind this article - all worth reading if you want to go further on loop-based AI workflows.</p>
+
+    <ul class="resource-list">
+      <li>
+        <div class="resource-icon">📬</div>
+        <div>
+          <a href="https://linas.substack.com/p/loop-engineering-complete-guide" target="_blank" rel="noopener">Loop Engineering: How to Design AI Loops</a>
+          <div class="desc">Linas Beliūnas · Linas's Newsletter - The most complete overview of loop engineering available. Highly recommended.</div>
+        </div>
+      </li>
+      <li>
+        <div class="resource-icon">🧠</div>
+        <div>
+          <a href="https://www.mindstudio.ai/blog/what-is-loop-engineering-ai-coding-agents" target="_blank" rel="noopener">What Is Loop Engineering? The New Meta for AI Coding Agents</a>
+          <div class="desc">MindStudio - A practical breakdown with examples relevant to non-technical operators.</div>
+        </div>
+      </li>
+      <li>
+        <div class="resource-icon">🔗</div>
+        <div>
+          <a href="https://kilo.ai/articles/what-is-loop-engineering" target="_blank" rel="noopener">What Is Loop Engineering?</a>
+          <div class="desc">Arkadiy Kondrashov · Kilo - Concise and accessible. Good first read if you're new to the concept.</div>
+        </div>
+      </li>
+    </ul>
+  </div>
+
+</div><!-- /content -->
+
+<!-- FOOTER -->
+<footer class="site-footer">
+  <p>Shared with AIMF Community Members &nbsp;·&nbsp; <a href="https://aimarketingforum.com" target="_blank">aimarketingforum.com</a><br>
+  Original reporting sourced from Linas Beliūnas, MindStudio, and Kilo.ai.</p>
+  <p class="mutual">A Mutual Intelligence™ Resource &nbsp;·&nbsp; Jason Cormier, Founder</p>
+</footer>
+
+</body>
+</html>
